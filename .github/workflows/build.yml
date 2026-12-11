@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # Остановит сборку, если она зависнет
+    timeout-minutes: 60
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -26,7 +26,6 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      # EN: Кэшируем Gradle, чтобы сборка проходила быстрее
       - name: Cache Gradle packages
         uses: actions/cache@v3
         with:
@@ -34,14 +33,31 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+
+      # EN: Подставляем API ключи в BuildVars.java
+      - name: Inject API Keys
+        run: |
+          BUILD_VARS="TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java"
+          if [ -f "$BUILD_VARS" ]; then
+            sed -i "s/public static final int APP_ID = .*/public static final int APP_ID = ${{ secrets.API_ID }};/" "$BUILD_VARS"
+            sed -i 's/public static final String APP_HASH = .*/public static final String APP_HASH = "'"${{ secrets.API_HASH }}"'";/' "$BUILD_VARS"
+          fi
+
+      # EN: Автоматически добавляем кнопку Админ-панели в настройки
+      - name: Inject Admin Panel Button
+        run: |
+          SETTINGS_FILE="TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+          if [ -f "$SETTINGS_FILE" ]; then
+            sed -i '/public View createView(Context context) {/a \
+                // Автоматическая вставка Админки\n                TextSettingsCell adminCell = new TextSettingsCell(context);\n                adminCell.setText("Админ-панель MoonGram", false);\n                adminCell.setBackgroundColor(0xFF2C2C35);\n                adminCell.setOnClickListener(v -> presentFragment(new AdminPanelActivity()));\n                layout.addView(adminCell);' "$SETTINGS_FILE"
+          fi
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # EN: Сборка APK
       - name: Build APK
-        run: ./gradlew assembleRelease
+        run: ./gradlew TMessagesProj:assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
