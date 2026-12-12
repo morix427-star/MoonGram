@@ -10,7 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import org.telegram.messenger.R;
-
+import org.telegram.ui.ActionBar.BaseFragment;
 public class AdminPanelActivity extends BaseFragment {
 
     @Override
