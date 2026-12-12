@@ -34,7 +34,7 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
 
-      # EN: Подставляем API ключи в BuildVars.java
+      # EN: Подставляем API ключи в BuildVars.java (ИСПРАВЛЕНО)
       - name: Inject API Keys
         run: |
           BUILD_VARS="TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java"
@@ -55,7 +55,6 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # EN: Сборка APK
       - name: Build APK
         run: ./gradlew TMessagesProj:assembleRelease
 
