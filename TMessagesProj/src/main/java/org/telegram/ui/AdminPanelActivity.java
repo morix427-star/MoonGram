@@ -1,5 +1,6 @@
 package org.telegram.ui;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.BaseFragment;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
