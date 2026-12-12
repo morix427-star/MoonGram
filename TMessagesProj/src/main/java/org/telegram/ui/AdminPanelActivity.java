@@ -1,5 +1,6 @@
+
 package org.telegram.ui;
-import org.telegram.ui.ActionBar.BaseFragment;
+
 import org.telegram.ui.ActionBar.BaseFragment;
 import android.content.Context;
 import android.graphics.Color;
@@ -10,8 +11,9 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import org.telegram.ui.ActionBar.BaseFragment;
+
 public class AdminPanelActivity extends BaseFragment {
+
 
     @Override
     public View createView(Context context) {
